@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>运动计划台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">运动计划台</p>
+          <h1>训练记录与周计划</h1>
+          <p class="hero-text">
+            集中管理训练、体重、体脂和每周安排，方便记录、回顾和调整节奏。
+          </p>
+        </div>
+        <div class="hero-card">
+          <div class="hero-badge">今日状态</div>
+          <div class="hero-metric" id="todayMinutes">0 分钟</div>
+          <div class="hero-subtext" id="todaySummary">今天还没有训练记录</div>
+          <div class="hero-mini-stats">
+            <span id="latestWeight">最新体重: 暂无</span>
+            <span id="latestBodyFat">最新体脂: 暂无</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <nav class="panel quick-nav" aria-label="页面导航">
+          <a class="nav-chip" href="#record-form">新增记录</a>
+          <a class="nav-chip" href="#calendar-board">月历</a>
+          <a class="nav-chip" href="#history-board">历史记录</a>
+        </nav>
+
+        <section class="panel form-panel" id="record-form">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">快速录入</p>
+              <h2>新增一条运动记录</h2>
+              <p class="section-note">运动类型与现有表格保持一致，便于继续沿用原来的记录方式。</p>
+            </div>
+            <button class="ghost-button" id="resetFormButton" type="button">清空表单</button>
+          </div>
+
+          <form id="workoutForm" class="workout-form">
+            <label>
+              日期
+              <input type="date" id="date" name="date" required />
+            </label>
+            <label>
+              运动类型
+              <select id="type" name="type" required>
+                <option value="">请选择</option>
+              </select>
+            </label>
+            <label>
+              时长（分钟）
+              <input type="number" id="duration" name="duration" min="0" placeholder="例如 45，可选" />
+            </label>
+            <label>
+              距离（公里）
+              <input type="number" id="distance" name="distance" min="0" step="0.1" placeholder="可选" />
+            </label>
+            <details class="wide details-panel">
+              <summary>补充信息</summary>
+              <div class="details-grid">
+                <label>
+                  消耗（千卡）
+                  <input type="number" id="calories" name="calories" min="0" step="1" placeholder="可选" />
+                </label>
+                <label>
+                  体重（kg）
+                  <input type="number" id="weight" name="weight" min="0" step="0.1" placeholder="可选" />
+                </label>
+                <label>
+                  体脂率（%）
+                  <input type="number" id="bodyFat" name="bodyFat" min="0" step="0.1" placeholder="可选" />
+                </label>
+                <label>
+                  体感强度
+                  <select id="intensity" name="intensity">
+                    <option value="轻松">轻松</option>
+                    <option value="适中" selected>适中</option>
+                    <option value="较高">较高</option>
+                    <option value="极限">极限</option>
+                  </select>
+                </label>
+                <label class="wide">
+                  饮食记录
+                  <textarea id="diet" name="diet" rows="2" placeholder="例如：早餐食堂，午餐健康餐，晚餐米饭炒菜"></textarea>
+                </label>
+                <label class="wide">
+                  放松安排
+                  <textarea id="recovery" name="recovery" rows="2" placeholder="例如：按摩 30min、拉伸、泡沫轴"></textarea>
+                </label>
+                <label class="wide">
+                  备注
+                  <textarea
+                    id="notes"
+                    name="notes"
+                    rows="3"
+                    placeholder="例如：卧推 40kg 4 组；今天右膝有点紧"
+                  ></textarea>
+                </label>
+              </div>
+            </details>
+            <div class="wide form-actions">
+              <button class="primary-button" type="submit">保存记录</button>
+              <span class="form-status" id="formStatus" aria-live="polite">准备就绪</span>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel stats-panel">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">概览</p>
+              <h2>本周训练趋势</h2>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card accent-orange">
+              <span>本周总时长</span>
+              <strong id="weekDuration">0 分钟</strong>
+            </article>
+            <article class="stat-card accent-blue">
+              <span>本周总次数</span>
+              <strong id="weekSessions">0 次</strong>
+            </article>
+            <article class="stat-card accent-green">
+              <span>连续打卡</span>
+              <strong id="streakDays">0 天</strong>
+            </article>
+            <article class="stat-card accent-red">
+              <span>常做项目</span>
+              <strong id="topWorkout">暂无</strong>
+            </article>
+            <article class="stat-card accent-blue">
+              <span>最近体重</span>
+              <strong id="weightTrend">暂无</strong>
+            </article>
+            <article class="stat-card accent-green">
+              <span>最近体脂</span>
+              <strong id="bodyFatTrend">暂无</strong>
+            </article>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <h3>近 7 天训练分钟数</h3>
+              <p>更容易看出哪些天断了、哪些天过量。</p>
+            </div>
+            <div id="weeklyChart" class="chart"></div>
+          </div>
+        </section>
+
+        <section class="panel week-panel" id="calendar-board">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">月历</p>
+              <h2>按月查看训练记录</h2>
+              <p class="section-note">日历里只展示每天的运动项目和时长，方便按月回顾整体安排。</p>
+            </div>
+            <div class="toolbar">
+              <button class="ghost-button" id="prevMonthButton" type="button">上一月</button>
+              <button class="ghost-button" id="currentMonthButton" type="button">本月</button>
+              <button class="ghost-button" id="nextMonthButton" type="button">下一月</button>
+            </div>
+          </div>
+
+          <div class="calendar-head">
+            <strong id="monthLabel">-</strong>
+            <span class="calendar-tip">点击某一天进入编辑状态，再次点击可收起。</span>
+          </div>
+          <div class="calendar-weekdays">
+            <span>一</span>
+            <span>二</span>
+            <span>三</span>
+            <span>四</span>
+            <span>五</span>
+            <span>六</span>
+            <span>日</span>
+          </div>
+          <div id="monthGrid" class="month-grid"></div>
+        </section>
+
+        <section class="panel records-panel" id="history-board">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">历史记录</p>
+              <h2>查看和筛选已有记录</h2>
+            </div>
+            <div class="toolbar">
+              <input type="search" id="searchInput" placeholder="搜索运动类型或备注" />
+              <select id="filterType">
+                <option value="全部">全部类型</option>
+              </select>
+              <select id="viewMode">
+                <option value="all">完整记录</option>
+                <option value="training">只看训练</option>
+                <option value="body">只看身体数据</option>
+              </select>
+              <button class="ghost-button" id="exportJsonButton" type="button">导出 JSON</button>
+              <button class="ghost-button" id="exportCsvButton" type="button">导出 CSV</button>
+              <label class="ghost-button upload-button" for="importInput">导入数据</label>
+              <input id="importInput" type="file" accept=".json,.csv,application/json,text/csv" hidden />
+            </div>
+          </div>
+          <p class="section-note">支持按类型和内容筛选，列表按 10 条分页展示。</p>
+
+          <div id="emptyState" class="empty-state">
+            <h3>还没有运动记录</h3>
+            <p>先添加一条记录，这里会自动显示你的历史数据和统计结果。</p>
+          </div>
+
+          <div class="table-wrap">
+            <table id="recordsTable">
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>项目</th>
+                  <th>时长</th>
+                  <th>距离</th>
+                  <th>强度</th>
+                  <th>热量</th>
+                  <th>体重</th>
+                  <th>体脂</th>
+                  <th>饮食</th>
+                  <th>放松</th>
+                  <th>备注</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination" id="pagination">
+            <button class="ghost-button" id="prevPageButton" type="button">上一页</button>
+            <span class="pagination-text" id="paginationText">第 1 页</span>
+            <button class="ghost-button" id="nextPageButton" type="button">下一页</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="recordRowTemplate">
+      <tr>
+        <td data-field="date"></td>
+        <td data-field="type"></td>
+        <td data-field="duration"></td>
+        <td data-field="distance"></td>
+        <td data-field="intensity"></td>
+        <td data-field="calories"></td>
+        <td data-field="weight"></td>
+        <td data-field="bodyFat"></td>
+        <td data-field="diet"></td>
+        <td data-field="recovery"></td>
+        <td data-field="notes"></td>
+        <td>
+          <button class="danger-button" type="button" data-action="delete">删除</button>
+        </td>
+      </tr>
+    </template>
+
+    <script src="./seed-data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
